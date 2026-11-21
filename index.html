@@ -157,6 +157,14 @@ body::before {
   <div class="text-center mb-8">
     <h1 class="text-5xl font-black mb-2 bg-gradient-to-r from-cyan-300 via-fuchsia-400 to-purple-400 bg-clip-text text-transparent" style="text-shadow:0 0 35px rgba(217,70,239,.35)">⚡ LEFT 4 DEAD 2 ⚡</h1>
     <p class="text-purple-300/70">Ruleta automática de equipos y mapas</p>
+    <a href="https://discord.gg/K7XNUW3YT" target="_blank" rel="noopener noreferrer"
+       class="inline-flex items-center gap-2 mt-4 px-5 py-3 rounded-2xl font-bold text-white transition hover:scale-105"
+       style="background:linear-gradient(135deg,#5865F2,#7c3aed);box-shadow:0 0 24px rgba(88,101,242,.35)"
+       aria-label="Unirse al servidor de Discord de la comunidad">
+      <span aria-hidden="true">💬</span> ÚNETE A NUESTRO DISCORD
+      <span aria-hidden="true">↗</span>
+    </a>
+    <p class="text-xs text-slate-400 mt-2">Busca jugadores, organiza partidas y juega con la comunidad</p>
   </div>
 
   <div class="flex justify-center gap-3 mb-6">
@@ -506,16 +514,30 @@ function addPlayerToTeam(indexInDisplay) {
     appendTeamCard(team, name);
   }
 
-  winnerEl.innerHTML = `${team.emoji} ${name}<br><span class="${team.color.text} text-xl">${team.label.toUpperCase()}</span>`;
+  // Construir el resultado con nodos de texto para evitar interpretar nombres como HTML.
+  winnerEl.replaceChildren();
+  const winnerName = document.createElement("span");
+  winnerName.textContent = `${team.emoji} ${name}`;
+  winnerEl.appendChild(winnerName);
+  const teamLabel = document.createElement("span");
+  teamLabel.className = `${team.color.text} text-xl block`;
+  teamLabel.textContent = team.label.toUpperCase();
+  winnerEl.appendChild(teamLabel);
 
-  players.splice(players.indexOf(name), 1);
+  // El índice seleccionado es más fiable que buscar por nombre (puede repetirse).
+  players.splice(indexInDisplay, 1);
   displayPlayers.splice(indexInDisplay, 1);
   document.getElementById("countPlayers").textContent = players.length;
 
   wheelAngle = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   renderWheel(wheelAngle, displayPlayers);
 
-  if (!players.length) winnerEl.innerHTML += "<br><span class='text-yellow-400 text-lg'>✅ Equipos completos</span>";
+  if (!players.length) {
+    const completed = document.createElement("span");
+    completed.className = "text-yellow-400 text-lg block";
+    completed.textContent = "✅ Equipos completos";
+    winnerEl.appendChild(completed);
+  }
 }
 
 /* Crea y agrega la tarjeta de un equipo por primera vez */
