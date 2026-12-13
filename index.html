@@ -24,6 +24,33 @@
   from { background-position: 0 -180px; }
   to { background-position: 80px 180px; }
 }
+.holiday-garland {
+  position: fixed; z-index: 19; top: 0; left: 0; right: 0;
+  height: 42px; pointer-events: none; opacity: .88;
+  border-top: 3px solid rgba(34,197,94,.55);
+  background:
+    radial-gradient(circle at 5% 18px, #fbbf24 0 5px, transparent 6px),
+    radial-gradient(circle at 15% 18px, #ef4444 0 5px, transparent 6px),
+    radial-gradient(circle at 25% 18px, #22c55e 0 5px, transparent 6px),
+    radial-gradient(circle at 35% 18px, #60a5fa 0 5px, transparent 6px),
+    radial-gradient(circle at 45% 18px, #fbbf24 0 5px, transparent 6px),
+    radial-gradient(circle at 55% 18px, #ef4444 0 5px, transparent 6px),
+    radial-gradient(circle at 65% 18px, #22c55e 0 5px, transparent 6px),
+    radial-gradient(circle at 75% 18px, #60a5fa 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 18px, #fbbf24 0 5px, transparent 6px),
+    radial-gradient(circle at 95% 18px, #ef4444 0 5px, transparent 6px);
+  filter: drop-shadow(0 0 7px rgba(250,204,21,.35));
+}
+.holiday-snowflake {
+  position: fixed; z-index: 20; top: 58px; pointer-events: none;
+  font-size: 1.25rem; opacity: .7; animation: snowflakeDrift 7s ease-in-out infinite;
+}
+.holiday-snowflake.one { left: 7%; }
+.holiday-snowflake.two { right: 8%; animation-delay: 2s; }
+@keyframes snowflakeDrift {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(16px) rotate(24deg); }
+}
 .holiday-tree {
   position: fixed; z-index: 20; bottom: 12px; pointer-events: none;
   font-size: clamp(2.8rem, 6vw, 5.5rem); line-height: 1;
@@ -180,6 +207,9 @@ body::before {
 </head>
 <body class="min-h-screen text-white p-5">
 <div id="holidaySnow" aria-hidden="true"></div>
+<div class="holiday-garland" aria-hidden="true"></div>
+<div class="holiday-snowflake one" aria-hidden="true">❄️</div>
+<div class="holiday-snowflake two" aria-hidden="true">❄️</div>
 <div class="holiday-tree left" aria-hidden="true">🎄</div>
 <div class="holiday-tree right" aria-hidden="true">🎄</div>
 <div class="holiday-gift" aria-hidden="true">🎁</div>
@@ -213,6 +243,7 @@ body::before {
     <h1 class="text-5xl font-black mb-2 bg-gradient-to-r from-cyan-300 via-fuchsia-400 to-purple-400 bg-clip-text text-transparent" style="text-shadow:0 0 35px rgba(217,70,239,.35)">⚡ LEFT 4 DEAD 2 ⚡</h1>
     <p class="text-purple-300/70">Ruleta automática de equipos y mapas</p>
     <div class="holiday-banner">🎄 ¡Modo navideño activado! ❄️</div>
+    <p class="text-xs text-emerald-200/80 mt-2">✨ Luces, nieve y espíritu navideño en cada partida ✨</p>
     <a href="https://discord.gg/K7XNUW3YT" target="_blank" rel="noopener noreferrer"
        class="inline-flex items-center gap-2 mt-4 px-5 py-3 rounded-2xl font-bold text-white transition hover:scale-105"
        style="background:linear-gradient(135deg,#5865F2,#7c3aed);box-shadow:0 0 24px rgba(88,101,242,.35)"
@@ -387,20 +418,9 @@ const MAPS = [
 ];
 
 /* ── Fisher-Yates real: distribución uniforme, sin sesgo hacia el centro ── */
-function shuffle(arr) {
-  let a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-let spinQueue = [];
-function refillQueue(list) { spinQueue = shuffle(list); }
-// Sorteo uniforme entre los jugadores que siguen en la ruleta.
+// Generador uniforme con Web Crypto y Fisher-Yates.
 function randomIndex(length) {
   if (length <= 1) return 0;
-  // Web Crypto evita el sesgo de usar Math.random() % length.
   const max = 0x100000000;
   const limit = max - (max % length);
   const values = new Uint32Array(1);
@@ -411,9 +431,18 @@ function randomIndex(length) {
   } while (value >= limit);
   return value % length;
 }
-function pickFromQueue(list) {
-  return randomIndex(list.length);
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = randomIndex(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
+let spinQueue = [];
+let teamPlan = [];
+function refillQueue(list) { spinQueue = shuffle(list); }
+function pickFromQueue(list) { return randomIndex(list.length); }
 
 /* ── Tabs ── */
 const tabTeams  = document.getElementById("tabTeams");
@@ -469,6 +498,7 @@ function updatePlayers() {
   refillQueue(players);
   drawWheelStatic();
   buildTeamsSkeleton();
+  prepareTeamPlan();
   renderTeams();
 }
 
@@ -676,26 +706,44 @@ function renderTeams() {
 }
 
 function resetTeams() {
+  teamPlan = [];
   buildTeamsSkeleton();
   teamsContainer.innerHTML = "";
-  // Ya no llamamos a renderTeams aquí, lo haremos en updatePlayers
+  // updatePlayers reconstruye el plan aleatorio de equipos.
 }
 
-/* En modo clásico se alterna siempre empezando por Supervivientes, para
-   que el primer jugador elegido nunca caiga en Infectados por azar.
-   En los demás modos, la asignación es aleatoria pero pareja: entre los
-   equipos con cupo disponible se eligen los que tienen menos integrantes
-   y entre esos se sortea al azar cuál recibe al jugador. */
-function pickNextTeam() {
-  turn++;
+/* Prepara todos los cupos de equipo de una sola vez y los mezcla.
+   Así el reparto completo cambia en cada reinicio y queda equilibrado,
+   sin depender de alternancias ni de decisiones locales repetitivas. */
+function prepareTeamPlan() {
+  const total = displayPlayers.length;
+  const slots = [];
+  if (!total || !teams.length) { teamPlan = []; return; }
+
   if (currentMode === "classic") {
-    return turn % 2 === 1 ? teams[0] : teams[1];
+    const firstTeam = randomIndex(2);
+    const counts = [Math.floor(total / 2), Math.floor(total / 2)];
+    if (total % 2) counts[firstTeam]++;
+    counts.forEach((count, teamIndex) => {
+      for (let i = 0; i < count; i++) slots.push(teamIndex);
+    });
+  } else {
+    const size = teams[0].capacity;
+    const base = Math.floor(total / teams.length);
+    const extra = total % teams.length;
+    const order = shuffle(teams.map((_, i) => i));
+    const counts = teams.map(() => base);
+    order.slice(0, extra).forEach(i => counts[i]++);
+    counts.forEach((count, teamIndex) => {
+      for (let i = 0; i < count; i++) slots.push(teamIndex);
+    });
   }
-  const eligible = teams.filter(t => t.capacity === Infinity || t.members.length < t.capacity);
-  const pool = eligible.length ? eligible : teams;
-  const minCount = Math.min(...pool.map(t => t.members.length));
-  const balanced = pool.filter(t => t.members.length === minCount);
-  return balanced[Math.floor(Math.random() * balanced.length)];
+  teamPlan = shuffle(slots);
+}
+function pickNextTeam() {
+  if (!teamPlan.length) prepareTeamPlan();
+  const teamIndex = teamPlan.shift();
+  return teams[teamIndex ?? 0];
 }
 
 document.getElementById("spinBtn").onclick = spin;
