@@ -86,13 +86,17 @@
 @media (prefers-reduced-motion: reduce) {
   #holidaySnow { animation: none; }
 }
+/* Escenario invernal nocturno: aurora, bosque y luces cálidas. */
 body {
   background:
-    radial-gradient(circle at 15% 0%, rgba(56,189,248,.10), transparent 40%),
-    radial-gradient(circle at 85% 15%, rgba(168,85,247,.12), transparent 45%),
-    radial-gradient(circle at top, #0b1830, #020617 65%);
+    radial-gradient(ellipse at 50% 0%, rgba(22,101,52,.32), transparent 48%),
+    radial-gradient(ellipse at 8% 34%, rgba(185,28,28,.16), transparent 38%),
+    radial-gradient(ellipse at 92% 28%, rgba(234,179,8,.12), transparent 34%),
+    radial-gradient(ellipse at 50% 100%, rgba(15,78,55,.24), transparent 55%),
+    linear-gradient(180deg, #071b20 0%, #081522 42%, #020811 100%);
   background-attachment: fixed;
   position: relative;
+  isolation: isolate;
 }
 body::before {
   content: "";
@@ -100,9 +104,43 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: .35;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='96' viewBox='0 0 84 96'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.16'%3E%3Cpath d='M42 0 L84 24 L84 72 L42 96 L0 72 L0 24 Z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 84px 96px;
+  opacity: .55;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%, rgba(255,255,255,.85) 98%, transparent),
+    radial-gradient(2px 2px at 28% 72%, rgba(220,252,231,.7) 98%, transparent),
+    radial-gradient(1px 1px at 58% 34%, rgba(255,255,255,.8) 98%, transparent),
+    radial-gradient(2px 2px at 82% 61%, rgba(254,243,199,.7) 98%, transparent),
+    radial-gradient(1px 1px at 94% 12%, rgba(255,255,255,.8) 98%, transparent);
+  background-size: 310px 260px;
+}
+.holiday-forest {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  left: 0; right: 0; bottom: 0;
+  height: clamp(110px, 20vh, 230px);
+  opacity: .72;
+  background:
+    linear-gradient(180deg, rgba(9,50,37,.45), #03110f 72%);
+  clip-path: polygon(
+    0 100%,0 66%,3% 78%,6% 36%,9% 72%,12% 48%,15% 80%,
+    18% 30%,21% 73%,24% 49%,27% 82%,30% 38%,33% 75%,
+    36% 50%,39% 83%,42% 34%,45% 72%,48% 46%,51% 82%,
+    54% 35%,57% 74%,60% 48%,63% 82%,66% 31%,69% 72%,
+    72% 45%,75% 82%,78% 34%,81% 72%,84% 48%,87% 82%,
+    90% 36%,93% 73%,96% 46%,100% 76%,100% 100%
+  );
+  filter: drop-shadow(0 -12px 28px rgba(34,197,94,.12));
+}
+.holiday-aurora {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  top: -18vh; left: 8%; width: 84%; height: 52vh;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 15%, rgba(16,185,129,.10), rgba(52,211,153,.07), transparent 78%);
+  filter: blur(38px);
+  transform: rotate(-8deg);
 }
 .glass { backdrop-filter: blur(15px); }
 .mode-btn { transition: all .15s ease; }
@@ -130,7 +168,10 @@ body::before {
 #loadScreen {
   position: fixed; inset: 0; z-index: 9999;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 50% 38%, #0c1f38 0%, #020617 72%);
+  background:
+    radial-gradient(ellipse at 50% 15%, rgba(22,101,52,.34), transparent 48%),
+    radial-gradient(ellipse at 12% 85%, rgba(153,27,27,.22), transparent 40%),
+    radial-gradient(circle at 50% 38%, #102a2b 0%, #06131c 55%, #02070d 100%);
   overflow: hidden;
   transition: opacity .6s ease, visibility .6s ease;
 }
@@ -206,6 +247,8 @@ body::before {
 </style>
 </head>
 <body class="min-h-screen text-white p-5">
+<div class="holiday-aurora" aria-hidden="true"></div>
+<div class="holiday-forest" aria-hidden="true"></div>
 <div id="holidaySnow" aria-hidden="true"></div>
 <div class="holiday-garland" aria-hidden="true"></div>
 <div class="holiday-snowflake one" aria-hidden="true">❄️</div>
