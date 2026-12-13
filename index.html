@@ -822,7 +822,7 @@ function spinMap() {
   const active = getActiveMaps();
   if (mapSpinning || !active.length) { if (!active.length) alert("No hay mapas."); return; }
   mapSpinning = true; mapWinner.innerHTML = "";
-  const si    = Math.floor(Math.random() * active.length);
+  const si    = randomIndex(active.length);
   const slice = (Math.PI * 2) / active.length;
   const tgt   = -Math.PI / 2 - (si * slice + slice / 2);
   const jit   = (Math.random() - 0.5) * slice * 0.55;
